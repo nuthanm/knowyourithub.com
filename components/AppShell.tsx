@@ -67,17 +67,11 @@ export async function AppShell({ children, active, wide }: AppShellProps) {
         <AppHeader
           active={active === "about" || active === "contact" ? undefined : active}
           trailing={showSubscriberPill ? <SubscriberPill /> : undefined}
-          searchEntries={active === "home" ? undefined : searchEntries}
-          showSearch={active !== "home"}
+          searchEntries={active === "home" || catalogUnavailable ? undefined : searchEntries}
+          showSearch={active !== "home" && !catalogUnavailable}
         />
       </header>
       <main className={`app-main ${wide ? "app-main-wide" : ""}`.trim()}>
-        {catalogUnavailable && (
-          <div className="catalog-outage" role="status">
-            <strong>Company profiles can&apos;t load right now.</strong> Lists may look empty for a
-            few minutes. You can still <Link href="/submit">submit a request</Link>.
-          </div>
-        )}
         {children}
       </main>
       <footer className="app-footer">

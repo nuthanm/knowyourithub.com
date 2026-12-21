@@ -92,9 +92,20 @@ export function CompanySubmissionForm({
         `${getCompanyAvailabilityApiUrl()}?companyName=${encodeURIComponent(name)}`,
         { cache: "no-store" },
       );
-      const data = (await response.json()) as { ok?: boolean; available?: boolean; name?: string; error?: string };
+      const data = (await response.json()) as {
+        ok?: boolean;
+        available?: boolean;
+        unchecked?: boolean;
+        name?: string;
+        error?: string;
+      };
       if (!response.ok || !data.ok) throw new Error(data.error || "Unable to check company availability.");
-      if (data.available) {
+      if (data.available && data.unchecked) {
+        setAvailability("available");
+        setAvailabilityMessage(
+          `We couldn't check the catalog just now, but you can still send ${name}. We'll check for duplicates ourselves.`,
+        );
+      } else if (data.available) {
         setAvailability("available");
         setAvailabilityMessage(`${name} is not in the catalog or review queue. You can submit it.`);
       } else {

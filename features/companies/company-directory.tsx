@@ -22,10 +22,16 @@ const CATEGORY_OPTIONS: Array<{ id: CompanyCategory | "all"; label: string }> = 
   { id: "hybrid", label: "Hybrid" },
 ];
 
-export function CompanyDirectory({ companies }: { companies: CompanySummary[] }) {
+export function CompanyDirectory({
+  companies,
+  initialCategory = "all",
+}: {
+  companies: CompanySummary[];
+  initialCategory?: CompanyCategory | "all";
+}) {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("all");
-  const [category, setCategory] = useState<CompanyCategory | "all">("all");
+  const [category, setCategory] = useState<CompanyCategory | "all">(initialCategory);
   const [domain, setDomain] = useState("all");
   const [view, setView] = useState<ViewMode>("list");
 

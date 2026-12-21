@@ -121,9 +121,29 @@ export async function handleFormSubmit<T extends ZodType>(options: SubmitOptions
 
   const id = randomUUID();
   const record = { ...input, id };
-  const stored = await options.save(record);
+  const adminTo = process.env.MAIL_TO?.trim();
+  const canMailAdmin = isMailerConfigured() && Boolean(adminTo);
 
-  if (options.requireStorage && !stored.stored) {
+  // If the database is down (outage, quota), don't lose the request: the admin email carries
+  // every field, so carry on and flag it for manual entry. Without mail there is no copy, so fail.
+  let stored: Awaited<ReturnType<typeof options.save>>;
+  let storageFailed = false;
+  try {
+    stored = await options.save(record);
+  } catch (error) {
+    console.error("[submit] Could not save to the database; continuing by email only.", error);
+    if (!canMailAdmin) {
+      return jsonResponse(
+        { ok: false, error: "We can't take requests right now. Please try again a little later." },
+        options.request,
+        { status: 503 },
+      );
+    }
+    stored = { stored: false };
+    storageFailed = true;
+  }
+
+  if (options.requireStorage && !stored.stored && !storageFailed) {
     return jsonResponse(
       { ok: false, error: "Submissions are temporarily unavailable. Please try again later." },
       options.request,
@@ -160,8 +180,12 @@ export async function handleFormSubmit<T extends ZodType>(options: SubmitOptions
       ? String((record as Record<string, unknown>).submitterName).trim()
       : "";
 
-    if (email) {
-      await saveSubscriber({ id: randomUUID(), email, name: name || undefined, source: "submit_form" });
+    if (email && !storageFailed) {
+      try {
+        await saveSubscriber({ id: randomUUID(), email, name: name || undefined, source: "submit_form" });
+      } catch (error) {
+        console.error("[submit] Could not save subscriber.", error);
+      }
       if (isMailerConfigured()) {
         try {
           const welcome = buildSubscribeWelcomeEmail({ name: name || "there", email });
@@ -173,12 +197,16 @@ export async function handleFormSubmit<T extends ZodType>(options: SubmitOptions
     }
   }
 
+  let adminMailed = false;
   if (isMailerConfigured()) {
     try {
-      const adminTo = process.env.MAIL_TO?.trim();
       if (adminTo) {
         const adminEmail = options.buildAdmin(record);
+        if (storageFailed) {
+          adminEmail.subject = `[NOT SAVED — add manually] ${adminEmail.subject}`;
+        }
         await sendMail({ to: adminTo, ...adminEmail });
+        adminMailed = true;
       }
       const userEmailAddress = getUserRecipientEmail(record as Record<string, unknown>);
       if (userEmailAddress) {
@@ -188,6 +216,15 @@ export async function handleFormSubmit<T extends ZodType>(options: SubmitOptions
     } catch (error) {
       console.error("Mail send failed:", error);
     }
+  }
+
+  // Not in the database and not in the admin inbox: the request would be lost, so say so.
+  if (storageFailed && !adminMailed) {
+    return jsonResponse(
+      { ok: false, error: "We can't take requests right now. Please try again a little later." },
+      options.request,
+      { status: 503 },
+    );
   }
 
   return jsonResponse({ ok: true, id, duplicate: Boolean(stored.duplicate) }, options.request);

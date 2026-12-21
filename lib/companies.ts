@@ -216,15 +216,26 @@ export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
 const currentYear = new Date().getUTCFullYear();
 const currentDate = new Date().toISOString().slice(0, 10);
 
-export const DATA_YEAR = (pendingCatalog as any)?.dataYear ?? currentYear;
-export const CATALOG_UPDATED = (pendingCatalog as any)?.catalogUpdated ?? currentDate;
-export const CATALOG_DISCLAIMER = (pendingCatalog as any)?.disclaimer ?? "Company profiles are maintained and verified by Know Your IT Hub.";
+/** Shape of data/companies.json: temporary drafts between syncs, every field optional. */
+type BundledCatalog = {
+  dataYear?: string | number;
+  catalogUpdated?: string;
+  disclaimer?: string;
+  companies?: CompanyProfile[];
+};
+
+const bundledCatalog = pendingCatalog as BundledCatalog;
+
+export const DATA_YEAR = bundledCatalog.dataYear ?? currentYear;
+export const CATALOG_UPDATED = bundledCatalog.catalogUpdated ?? currentDate;
+export const CATALOG_DISCLAIMER =
+  bundledCatalog.disclaimer ?? "Company profiles are maintained and verified by Know Your IT Hub.";
 
 const catalogCompanies: CompanyProfile[] = [];
 const catalogSlugs = new Set(catalogCompanies.map((company) => company.slug));
-const pendingCompanies = ((pendingCatalog as any)?.companies as CompanyProfile[])?.filter(
+const pendingCompanies = (bundledCatalog.companies ?? []).filter(
   (company) => !catalogSlugs.has(company.slug),
-) ?? [];
+);
 
 export const COMPANIES: CompanyProfile[] = [...catalogCompanies, ...pendingCompanies];
 

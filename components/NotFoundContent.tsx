@@ -10,19 +10,25 @@ export function NotFoundContent({ searchEntries }: { searchEntries?: CompanySear
       <p className="eyebrow">Page not found</p>
       <h1 className="page-title">This page is not in the catalog</h1>
       <p className="page-lead">
-        The link may be outdated. Search for a company, or browse verified profiles.
+        {searchEntries
+          ? "The link may be outdated. Search for a company, or browse verified profiles."
+          : "The link may be outdated. Head back to the home page."}
       </p>
-      <div className="not-found-search">
-        <GlobalCompanySearch
-          variant="nav"
-          inputId="not-found-company-search"
-          entries={searchEntries}
-        />
-      </div>
+      {searchEntries && (
+        <div className="not-found-search">
+          <GlobalCompanySearch
+            variant="nav"
+            inputId="not-found-company-search"
+            entries={searchEntries}
+          />
+        </div>
+      )}
       <div className="not-found-actions">
-        <Link href="/companies" className="app-btn outline lg">
-          Browse companies
-        </Link>
+        {searchEntries && (
+          <Link href="/companies" className="app-btn outline lg">
+            Browse companies
+          </Link>
+        )}
         <Link href="/" className="app-btn outline lg">
           Go to home
         </Link>

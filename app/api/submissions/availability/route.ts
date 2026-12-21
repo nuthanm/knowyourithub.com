@@ -11,7 +11,18 @@ export async function GET(request: Request) {
     return jsonResponse({ ok: false, error: "Enter a company name between 2 and 120 characters." }, request, { status: 400 });
   }
 
-  const availability = await getCompanyAvailability(companyName);
+  let availability: Awaited<ReturnType<typeof getCompanyAvailability>>;
+  try {
+    availability = await getCompanyAvailability(companyName);
+  } catch (error) {
+    // Database down: let the visitor send it anyway; the request is emailed and checked by hand.
+    console.error("[availability] Lookup failed; allowing an unchecked request.", error);
+    return jsonResponse(
+      { ok: true, available: true, unchecked: true },
+      request,
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
   if (availability.reason === "unavailable") {
     return jsonResponse({ ok: false, error: "Company availability is temporarily unavailable." }, request, { status: 503 });
   }
