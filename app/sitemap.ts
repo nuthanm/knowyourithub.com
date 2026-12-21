@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/site-meta";
-import { getCatalogCompanies, getCatalogMetadata } from "@/lib/catalog-db";
+import { getCatalogMetadata, getCatalogSitemapRows } from "@/lib/catalog-db";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ function toUrl(base: string, path: string) {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl("https://knowyourithub.com");
-  const [companies, metadata] = await Promise.all([getCatalogCompanies(), getCatalogMetadata()]);
+  const [companies, metadata] = await Promise.all([getCatalogSitemapRows(), getCatalogMetadata()]);
   const catalogDate = new Date(metadata.catalogUpdated);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map(({ path, changeFrequency, priority }) => ({
@@ -34,11 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
 
-  const companyEntries: MetadataRoute.Sitemap = companies.filter(
-    (company) => company.verificationStatus === "verified",
-  ).map((company) => ({
+  const companyEntries: MetadataRoute.Sitemap = companies.map((company) => ({
     url: toUrl(base, `/companies/${company.slug}`),
-    lastModified: company.lastVerified ? new Date(company.lastVerified) : catalogDate,
+    lastModified: company.last_verified ? new Date(company.last_verified) : catalogDate,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

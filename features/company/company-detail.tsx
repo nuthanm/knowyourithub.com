@@ -206,11 +206,6 @@ export function CompanyDetail({ company }: { company: CompanyProfile }) {
                   external
                 />
               )}
-              <ProfileIconLink
-                href={`/submit?slug=${company.slug}`}
-                label="Suggest edit"
-                icon={<IconEdit size={17} />}
-              />
             </div>
           </div>
 
@@ -254,16 +249,6 @@ export function CompanyDetail({ company }: { company: CompanyProfile }) {
           {showLocations && (
             <ProfileCard id="locations" title="Locations">
               <div className="profile-locations-card">
-                <div className="profile-location-hq">
-                  <span className="profile-location-hq-icon" aria-hidden="true">
-                    <IconMapPin size={18} />
-                  </span>
-                  <div>
-                    <p className="profile-location-hq-label">Headquarters</p>
-                    <strong>{company.hq}</strong>
-                  </div>
-                </div>
-
                 <div className="profile-location-groups">
                   {officeCountries.length > 0 && (
                     <div className="profile-location-group">

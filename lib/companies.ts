@@ -56,6 +56,21 @@ export type CompanyProfile = {
   sources: DataSource[];
 };
 
+/** The fields list pages, cards and filters use. Read without the rest of the profile. */
+export type CompanySummary = Pick<
+  CompanyProfile,
+  | "slug"
+  | "name"
+  | "category"
+  | "verificationStatus"
+  | "tagline"
+  | "hq"
+  | "domains"
+  | "officeCities"
+  | "officeCountries"
+  | "lastVerified"
+>;
+
 export type LeadershipEntry = NonNullable<CompanyProfile["leadership"]>[number];
 
 /** Sort leadership: main founder first, then co-founders, CEO, COO, CTO, others. */

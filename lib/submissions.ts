@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { unstable_cache } from "next/cache";
 import {
   slugifyCompanyName,
 } from "./companies";
@@ -14,6 +15,7 @@ import { listSubscribers } from "./subscribers";
 import type { SubmissionInput } from "./validators";
 import { getQueueStageNotificationTarget } from "./email-templates";
 import { loadServerEnv } from "./server-env";
+import { withDbFallback } from "./db-breaker";
 
 let sql: ReturnType<typeof postgres> | null = null;
 
@@ -482,16 +484,30 @@ export async function listQueueSubmissions(submissionId?: string) {
 
 }
 
-export async function getQueueSubmissionCounts() {
-  const db = getSql();
-  if (!db) return { awaitingReview: 0, inProgress: 0 };
+type QueueCountRow = { status: SubmissionQueueStatus; count: string };
 
-  const rows = await db<Array<{ status: SubmissionQueueStatus; count: string }>>`
-    SELECT status, COUNT(*)::text AS count
-    FROM company_submissions
-    WHERE status = ANY(${ACTIVE_QUEUE_STATUSES})
-    GROUP BY status
-  `;
+/** Counts change slowly and are decorative, so share them across visitors for 5 minutes. */
+const readQueueCountRows = unstable_cache(
+  async (): Promise<QueueCountRow[]> => {
+    const db = getSql();
+    if (!db) return [];
+    return db<QueueCountRow[]>`
+      SELECT status, COUNT(*)::text AS count
+      FROM company_submissions
+      WHERE status = ANY(${ACTIVE_QUEUE_STATUSES})
+      GROUP BY status
+    `;
+  },
+  ["queue-counts-v1"],
+  { revalidate: 300, tags: ["queue"] },
+);
+
+export async function getQueueSubmissionCounts() {
+  if (!getSql()) return { awaitingReview: 0, inProgress: 0 };
+
+  // Counts are decorative on the home page; don't take the page down for them.
+  // The fallback sits outside the cache so a failed read is never cached as zeros.
+  const { value: rows } = await withDbFallback("Queue counts", readQueueCountRows, [] as QueueCountRow[]);
 
   return rows.reduce(
     (counts, row) => {

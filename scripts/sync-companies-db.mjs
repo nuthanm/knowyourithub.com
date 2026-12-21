@@ -24,6 +24,28 @@ function maskDbUrl(url) {
   }
 }
 
+/**
+ * The site caches catalog reads for an hour to keep database transfer low. Ask it to drop
+ * that cache so this sync is visible straight away. Optional: skipped without ADMIN_API_KEY.
+ */
+async function refreshSiteCache() {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+  const key = process.env.ADMIN_API_KEY?.trim();
+  if (!site || !key) {
+    console.log("Skipping site cache refresh (NEXT_PUBLIC_SITE_URL or ADMIN_API_KEY not set). Changes appear within an hour.");
+    return;
+  }
+  try {
+    const response = await fetch(`${site}/api/revalidate`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}` },
+    });
+    console.log(response.ok ? `Refreshed site cache at ${site}.` : `Site cache refresh returned ${response.status}; changes appear within an hour.`);
+  } catch (error) {
+    console.log(`Could not reach ${site} to refresh its cache; changes appear within an hour.`, error instanceof Error ? error.message : error);
+  }
+}
+
 const companiesJsonPath = resolve(process.cwd(), "data", "companies.json");
 
 function resolveProfileSlug(companyName, companySlug) {
@@ -365,6 +387,7 @@ try {
   console.log(`Updated ${newlyInProgress.length} submissions to in_progress.`);
   await clearCompanyDrafts();
   console.log("Cleared temporary data/companies.json entries after a successful sync.");
+  await refreshSiteCache();
 } finally {
   await sql.end({ timeout: 5 });
 }

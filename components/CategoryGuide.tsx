@@ -66,7 +66,7 @@ export function CategoryGuide() {
         {CATEGORIES.map((cat) => (
           <li key={cat.id}>
             <article className={`landing-category-card landing-category-card-${cat.id}`}>
-              <span className={`tag ${cat.id}`}>{cat.title}</span>
+              <span className={`tag ${cat.id} landing-category-tag`}>{cat.title}</span>
               <p>{cat.summary}</p>
               <p className="landing-category-example">{cat.example}</p>
               <p className="landing-category-links">

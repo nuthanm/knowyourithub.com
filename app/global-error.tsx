@@ -19,10 +19,10 @@ const fraunces = Fraunces({
 
 export default function GlobalError({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -31,7 +31,7 @@ export default function GlobalError({
   return (
     <html lang="en" className={`${dmSans.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <ServiceInterruption onRetry={reset} />
+        <ServiceInterruption onRetry={unstable_retry} reference={error.digest} />
       </body>
     </html>
   );

@@ -1,7 +1,7 @@
 import {
   companyMatchesLocation,
   type CompanyCategory,
-  type CompanyProfile,
+  type CompanySummary,
   type VerificationStatus,
 } from "./companies";
 
@@ -32,40 +32,40 @@ const PREFERRED_DOMAIN_INDEX = new Map<string, number>(
   PREFERRED_DOMAIN_ORDER.map((label, index) => [label.toLowerCase(), index]),
 );
 
-/** Unified row for directory search — verified profiles and pipeline queue items */
+/**
+ * One row of the header / hero search. Kept deliberately small: these are sent to the
+ * browser on every page, so only what the search matches on and shows belongs here.
+ */
 export type CompanySearchEntry = {
   slug: string;
   name: string;
   verificationStatus: VerificationStatus;
   category: CompanyCategory;
-  tagline?: string;
-  hq?: string;
   domains?: string[];
-  tags?: string[];
+  hq?: string;
   note?: string;
-  /** Full profile when verified */
-  profile?: CompanyProfile;
+  /** List fields when verified — directory rows and cards render from this. */
+  profile?: CompanySummary;
   /** Portal submission not yet represented by a full company profile */
   communityRequest?: boolean;
   submissionId?: string;
 };
 
-export function companyProfileToEntry(company: CompanyProfile): CompanySearchEntry {
+/** Slim search entry (no tagline or profile) for the search boxes. */
+export function companyProfileToEntry(
+  company: Pick<CompanySummary, "slug" | "name" | "verificationStatus" | "category" | "domains">,
+): CompanySearchEntry {
   return {
     slug: company.slug,
     name: company.name,
     verificationStatus: company.verificationStatus,
     category: company.category,
-    tagline: company.tagline,
-    hq: company.hq,
     domains: company.domains,
-    tags: company.tags,
-    profile: company,
   };
 }
 
 /** Unique location labels for filters — prefers full HQ over bare city duplicates. */
-export function getCompanyLocations(companies: CompanyProfile[]) {
+export function getCompanyLocations(companies: Pick<CompanySummary, "hq" | "officeCities">[]) {
   const set = new Set<string>();
   for (const c of companies) {
     const hq = c.hq.trim();
@@ -91,7 +91,7 @@ export function getCompanyLocations(companies: CompanyProfile[]) {
 }
 
 /** Unique domain labels for industry-style filtering (e.g. IT Services, Insurance). */
-export function getCompanyDomains(companies: CompanyProfile[]) {
+export function getCompanyDomains(companies: Pick<CompanySummary, "domains">[]) {
   const map = new Map<string, string>();
 
   for (const company of companies) {
@@ -155,7 +155,7 @@ function queryMatchRank(
   return 5;
 }
 
-export function filterCompanies(companies: CompanyProfile[], filters: CompanySearchFilters) {
+export function filterCompanies<T extends CompanySummary>(companies: T[], filters: CompanySearchFilters) {
   const q = filters.query?.trim() ?? "";
   const loc = filters.location?.trim().toLowerCase() ?? "";
   const category = filters.category ?? "all";
