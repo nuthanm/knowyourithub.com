@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   CATEGORY_LABELS,
   type CompanyCategory,
-  type CompanyProfile,
+  type CompanySummary,
 } from "@/lib/companies";
 import type { CompanySearchEntry } from "@/lib/company-search";
 import { VerificationStatusTag } from "@/components/VerificationStatusTag";
@@ -26,7 +26,7 @@ export function CompanyTileFromEntry({ entry }: { entry: CompanySearchEntry }) {
       <div className="company-tile-top">
         <div>
           <h2>{entry.name}</h2>
-          <p>{entry.note ?? entry.tagline}</p>
+          <p>{entry.note}</p>
         </div>
         <VerificationStatusTag status={entry.verificationStatus} size="sm" />
       </div>
@@ -61,7 +61,7 @@ export function CompanyListRowFromEntry({ entry }: { entry: CompanySearchEntry }
             <span className={categoryClass(entry.category)}>{CATEGORY_LABELS[entry.category]}</span>
           )}
         </div>
-        <p className="company-list-tagline">{entry.note ?? entry.tagline}</p>
+        <p className="company-list-tagline">{entry.note}</p>
       </div>
       <div className="company-list-side">
         <span className="company-list-loc">{VERIFICATION_LABELS_SHORT[entry.verificationStatus]}</span>
@@ -73,7 +73,7 @@ export function CompanyListRowFromEntry({ entry }: { entry: CompanySearchEntry }
   );
 }
 
-export function CompanyTile({ company }: { company: CompanyProfile }) {
+export function CompanyTile({ company }: { company: CompanySummary }) {
   return (
     <Link href={`/companies/${company.slug}`} className="company-tile">
       <div className="company-tile-top">
@@ -100,7 +100,7 @@ export function CompanyTile({ company }: { company: CompanyProfile }) {
   );
 }
 
-export function CompanyListRow({ company }: { company: CompanyProfile }) {
+export function CompanyListRow({ company }: { company: CompanySummary }) {
   return (
     <Link href={`/companies/${company.slug}`} className="company-list-row">
       <div className="company-list-main">

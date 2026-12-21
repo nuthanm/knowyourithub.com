@@ -1,0 +1,395 @@
+/* Design refresh — header, footer, hero search, and global polish.
+   Loaded after app.css so these rules win without !important. */
+
+:root {
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--navy) 6%, transparent);
+  --shadow-md: 0 10px 30px color-mix(in srgb, var(--navy) 7%, transparent);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--profit) 35%, transparent);
+}
+
+/* ——— Global polish ——— */
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--profit);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--profit) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ——— Header: text links + primary CTA ——— */
+
+.app-nav-links {
+  display: none;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.app-nav-link {
+  position: relative;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s;
+}
+
+.app-nav-link:hover {
+  color: var(--navy);
+  background: color-mix(in srgb, var(--navy) 5%, transparent);
+}
+
+.app-nav-link.active {
+  color: var(--profit);
+}
+
+.app-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: -0.2rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--profit);
+}
+
+.app-nav-cta {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: var(--profit);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--profit) 24%, transparent);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.app-nav-cta:hover,
+.app-nav-cta.active {
+  background: var(--navy-mid);
+}
+
+.app-nav-cta:hover {
+  transform: translateY(-1px);
+}
+
+@media (min-width: 640px) {
+  .app-nav-cta {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 900px) {
+  .app-nav-links {
+    display: flex;
+  }
+}
+
+.app-nav-search {
+  max-width: 460px;
+}
+
+/* ——— Footer ——— */
+
+.app-footer {
+  margin-top: 2.5rem;
+  padding: 2.5rem 1.5rem 1.5rem;
+  border-top: 1px solid var(--cream-2);
+  background: var(--white);
+  text-align: left;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.app-footer-inner {
+  display: grid;
+  gap: 2rem;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .app-footer-inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+    gap: 3rem;
+  }
+}
+
+.app-footer-brand {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: start;
+}
+
+.app-footer-brand p {
+  margin: 0;
+  max-width: 22rem;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+.app-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1.5rem;
+}
+
+.app-footer-col h2 {
+  margin: 0 0 0.75rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.app-footer-col ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-footer-col a {
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-footer-col a:hover {
+  color: var(--profit);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-footer-note {
+  max-width: 1140px;
+  margin: 2rem auto 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--cream-2);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* ——— Home hero ——— */
+
+.landing-eyebrow {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.landing-hero-search {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+}
+
+.landing-hero-search .global-company-search-icon {
+  left: 1.05rem;
+}
+
+.landing-hero-search .company-search-input-nav input {
+  padding: 0.95rem 1.1rem 0.95rem 2.85rem;
+  border: 1px solid color-mix(in srgb, var(--navy) 14%, var(--cream-2));
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 15px;
+  box-shadow: var(--shadow-md);
+}
+
+.landing-hero-search .company-search-input-nav input:focus {
+  border-color: var(--profit);
+  box-shadow: var(--shadow-md), var(--ring);
+  outline: none;
+}
+
+.landing-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-hero-chips .tag {
+  padding: 0.3rem 0.7rem;
+  font-size: 12px;
+}
+
+.landing-hero-actions {
+  margin-top: 1.25rem;
+}
+
+.landing-btn {
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* Category guide: keep the type pill at its natural width */
+.landing-category-tag {
+  justify-self: start;
+}
+
+.landing-category-card {
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.landing-category-card:hover {
+  border-color: color-mix(in srgb, var(--navy) 18%, var(--cream-2));
+  box-shadow: var(--shadow-sm);
+}
+
+/* ——— Catalog outage notice ——— */
+
+.catalog-outage {
+  margin-bottom: 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, #b45309 30%, var(--cream-2));
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.catalog-outage strong {
+  color: #713f12;
+}
+
+.catalog-outage a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ——— Home: panel, featured, single CTA ——— */
+
+.landing-panel-updated {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.landing-hero-panel-paused {
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  min-height: 14rem;
+}
+
+.landing-hero-panel-paused p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.landing-hero-actions {
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  /* Three cards are enough on a phone; the rest is one tap away. */
+  .landing-featured-grid > li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+.landing-cta-queue {
+  margin: 0.75rem 0 0;
+  font-size: 13px;
+}
+
+.landing-cta-queue a {
+  color: var(--profit);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-cta-queue a:hover {
+  text-decoration: underline;
+}
+
+/* ——— Fallback page ——— */
+
+.status-interrupt-nav-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.status-interrupt-nav-link:hover {
+  color: var(--profit);
+}
+
+.status-interrupt-help {
+  margin: 0.4rem 0 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.status-interrupt-help a {
+  color: var(--profit);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.status-interrupt-help code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+  background: var(--cream-2);
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.status-interrupt-actions .app-btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}

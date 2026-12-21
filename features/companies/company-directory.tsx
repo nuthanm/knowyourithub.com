@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   CATEGORY_LABELS,
   type CompanyCategory,
-  type CompanyProfile,
+  type CompanySummary,
 } from "@/lib/companies";
 import { filterCompanies, getCompanyDomains, getCompanyLocations } from "@/lib/company-search";
 import { CompanyListRowFromEntry, CompanyTileFromEntry } from "@/components/CompanyCard";
@@ -22,7 +22,7 @@ const CATEGORY_OPTIONS: Array<{ id: CompanyCategory | "all"; label: string }> = 
   { id: "hybrid", label: "Hybrid" },
 ];
 
-export function CompanyDirectory({ companies }: { companies: CompanyProfile[] }) {
+export function CompanyDirectory({ companies }: { companies: CompanySummary[] }) {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("all");
   const [category, setCategory] = useState<CompanyCategory | "all">("all");
@@ -83,10 +83,6 @@ export function CompanyDirectory({ companies }: { companies: CompanyProfile[] })
       name: company.name,
       verificationStatus: company.verificationStatus,
       category: company.category,
-      tagline: company.tagline,
-      hq: company.hq,
-      domains: company.domains,
-      tags: company.tags,
       profile: company,
     }));
   }, [companies, effectiveQuery, location, category, domain]);

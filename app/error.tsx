@@ -5,14 +5,14 @@ import { ServiceInterruption } from "@/components/ServiceInterruption";
 
 export default function ErrorPage({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
-  return <ServiceInterruption onRetry={reset} />;
+  return <ServiceInterruption onRetry={unstable_retry} reference={error.digest} />;
 }
