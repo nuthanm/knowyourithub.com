@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { AdSenseScript } from "@/components/AdSense";
 import { CookieConsent } from "@/components/CookieConsent";
+import { getAdSenseClient } from "@/lib/adsense";
 import { SITE_NAME, SITE_TAGLINE, getSiteUrl } from "@/lib/site-meta";
 import "./globals.css";
 
@@ -18,6 +19,7 @@ const fraunces = Fraunces({
 });
 
 const siteUrl = getSiteUrl("https://knowyourithub.com");
+const adSenseClient = getAdSenseClient();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -37,6 +39,8 @@ export const metadata: Metadata = {
     url: siteUrl,
     type: "website",
   },
+  // Lets AdSense verify the site without loading any ad script before consent.
+  ...(adSenseClient ? { other: { "google-adsense-account": adSenseClient } } : {}),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

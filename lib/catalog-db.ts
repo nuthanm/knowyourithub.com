@@ -15,13 +15,18 @@ import type { CompanyProfile, CompanySummary } from "./companies";
  *     inside Postgres so the rest of the payload never crosses the wire);
  *   - a profile page gets one full `payload` row;
  *   - the sitemap gets slugs and dates.
- * Every result is kept in the Next data cache for CATALOG_REVALIDATE_SECONDS and shared by
- * all visitors, so Neon sees a handful of queries an hour instead of one per page view.
+ * Every result is kept in the Next data cache (lists for a day, profiles for a week) and
+ * shared by all visitors, so Neon can stay asleep instead of running for every page view.
  * After a sync, POST /api/revalidate clears the cache straight away.
  */
 
 export const CATALOG_CACHE_TAG = "catalog";
-const CATALOG_REVALIDATE_SECONDS = 60 * 60;
+const CATALOG_REVALIDATE_SECONDS = 24 * 60 * 60;
+/**
+ * Profiles are cached one by one, so crawlers walking every company would otherwise wake
+ * Neon all day (it bills compute until it has been idle for about 5 minutes).
+ */
+const PROFILE_REVALIDATE_SECONDS = 7 * 24 * 60 * 60;
 
 type CatalogMetadata = {
   dataYear: string | number;
@@ -49,10 +54,14 @@ function isMissingTable(error: unknown) {
   return Boolean(error && typeof error === "object" && "code" in error && error.code === "42P01");
 }
 
-function cached<Args extends unknown[], T>(key: string, read: (...args: Args) => Promise<T>) {
+function cached<Args extends unknown[], T>(
+  key: string,
+  read: (...args: Args) => Promise<T>,
+  revalidate = CATALOG_REVALIDATE_SECONDS,
+) {
   return unstable_cache(read, ["catalog", key], {
     tags: [CATALOG_CACHE_TAG],
-    revalidate: CATALOG_REVALIDATE_SECONDS,
+    revalidate,
   });
 }
 
@@ -151,6 +160,7 @@ const readProfile = cached(
       throw error;
     }
   },
+  PROFILE_REVALIDATE_SECONDS,
 );
 
 type SitemapRow = { slug: string; last_verified: string | null };
