@@ -9,6 +9,9 @@ import { SITE_NAME } from "./site-meta";
 
 export const PREVIEW_IMAGE_SIZE = { width: 1200, height: 630 };
 
+/** Raise this when the image design changes, so apps and the CDN fetch the new images. */
+const IMAGE_VERSION = 2;
+
 type PageEntry = {
   path: string;
   /** Page title. The site name is added after it, except on the home page. */
@@ -164,7 +167,7 @@ export function socialMetadata({
 
 export function pageImage(key: PageKey) {
   const { headline, text } = PAGES[key].card;
-  return { image: `/og/${key}.png`, imageAlt: `${SITE_NAME}: ${/[?.]$/.test(headline) ? headline : `${headline}.`} ${text}` };
+  return { image: `/og/${key}.png?v=${IMAGE_VERSION}`, imageAlt: `${SITE_NAME}: ${/[?.]$/.test(headline) ? headline : `${headline}.`} ${text}` };
 }
 
 export function pageMetadata(key: PageKey): Metadata {
@@ -249,7 +252,7 @@ export function companySocialMetadata(company: CompanyProfile) {
       sentences.map((part) => part.replace(/\.$/, "")).join(". ") + (sentences.length ? "." : "") ||
       `${card.name} on ${SITE_NAME}`,
     path: `/companies/${company.slug}`,
-    image: `/og/companies/${company.slug}.png?v=${fingerprint(card)}`,
+    image: `/og/companies/${company.slug}.png?v=${fingerprint([IMAGE_VERSION, card])}`,
     imageAlt: [card.name, card.typeLabel, `${SITE_NAME} profile`].filter(Boolean).join(", "),
   });
 }
