@@ -3,8 +3,9 @@ import { AppShell } from "@/components/AppShell";
 import { SubmitPageContent } from "@/components/SubmitPageContent";
 
 export const metadata = {
-  title: "Submit add or edit — Know Your IT Hub",
+  title: "Submit add or edit",
   description: "Request a new company or suggest edits. No sign-in required.",
+  robots: { index: false, follow: true },
 };
 
 export default function SubmitPage() {

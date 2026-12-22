@@ -1,0 +1,68 @@
+.guide-page {
+  max-width: 720px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.guide-page .eyebrow a { color: inherit; }
+.guide-page h2 { margin: 2rem 0 0; font-size: 1.2rem; line-height: 1.35; }
+.guide-page p { margin: 0.75rem 0 0; }
+.guide-page section p,
+.guide-page section li { color: var(--ink-soft); }
+.guide-page section ul { margin: 0.75rem 0 0; padding-left: 1.25rem; list-style: disc; }
+.guide-page section li + li { margin-top: 0.5rem; }
+.guide-page .guide-meta { font-size: 13px; color: var(--ink-faint); }
+.guide-page .guide-intro { margin-top: 1.25rem; font-size: 1.1rem; }
+
+.guide-next {
+  margin-top: 2.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--cream-2);
+}
+
+.guide-next p a { color: var(--profit); text-decoration: underline; }
+
+.guide-list {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.guide-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--cream-2);
+  border-radius: 14px;
+  line-height: 1.5;
+}
+
+.guide-card:hover { border-color: var(--profit); }
+.guide-card span { font-size: 14px; color: var(--ink-soft); }
+.guide-card small { font-size: 12px; color: var(--ink-faint); }
+
+.profile-card .profile-text a { color: var(--profit); text-decoration: underline; }
+
+.profile-mix { overflow-x: auto; }
+.profile-mix table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.profile-mix caption { text-align: left; padding-bottom: 0.4rem; color: var(--ink-faint); font-size: 12px; }
+.profile-mix th,
+.profile-mix td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--cream-2); text-align: right; }
+.profile-mix th:first-child { padding-left: 0; text-align: left; font-weight: 600; }
+.profile-mix td { font-variant-numeric: tabular-nums; }
+
+.profile-related {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem 1rem;
+  font-size: 14px;
+}
+
+.profile-related a { display: block; font-weight: 600; color: var(--profit); }
+.profile-related span { font-size: 12px; color: var(--ink-faint); }

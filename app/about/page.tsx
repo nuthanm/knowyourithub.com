@@ -1,17 +1,18 @@
 import { AppShell } from "@/components/AppShell";
 import { AboutPageContent } from "@/features/about/about-page";
-import { SITE_NAME } from "@/lib/site-meta";
+import { getCatalogSummariesSafe } from "@/lib/catalog-db";
 
 export const metadata = {
-  title: `About — ${SITE_NAME}`,
+  title: "About",
   description:
     "Learn who runs Know Your IT Hub, how we verify product vs service company profiles, and how to contact us.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { companies } = await getCatalogSummariesSafe();
   return (
     <AppShell active="about">
-      <AboutPageContent />
+      <AboutPageContent companyCount={companies.length} />
     </AppShell>
   );
 }

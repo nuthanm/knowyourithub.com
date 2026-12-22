@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIDES } from "@/features/guides/guides";
 import { getSiteUrl } from "@/lib/site-meta";
 import { getCatalogMetadata, getCatalogSitemapRows } from "@/lib/catalog-db";
 
@@ -9,10 +10,7 @@ const STATIC_PATHS: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: "/companies", changeFrequency: "daily", priority: 0.9 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/coming-soon", changeFrequency: "weekly", priority: 0.5 },
-  { path: "/submit", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/feedback", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/brief", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/guides", changeFrequency: "monthly", priority: 0.8 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms-and-conditions", changeFrequency: "yearly", priority: 0.3 },
 ];
@@ -34,6 +32,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   }));
 
+  const guideEntries: MetadataRoute.Sitemap = GUIDES.map((guide) => ({
+    url: toUrl(base, `/guides/${guide.slug}`),
+    lastModified: new Date(guide.updated),
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
   const companyEntries: MetadataRoute.Sitemap = companies.map((company) => ({
     url: toUrl(base, `/companies/${company.slug}`),
     lastModified: company.last_verified ? new Date(company.last_verified) : catalogDate,
@@ -41,5 +46,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticEntries, ...companyEntries];
+  return [...staticEntries, ...guideEntries, ...companyEntries];
 }
