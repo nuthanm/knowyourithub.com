@@ -141,7 +141,7 @@ const readSummaries = cached("summaries-v1", async (): Promise<CompanySummary[]>
 
 /** One full profile. Cached per slug. */
 const readProfile = cached(
-  "profile-v1",
+  "profile-v2",
   async (slug: string): Promise<CompanyProfile | null> => {
     const db = getSql();
     if (!db) return null;
