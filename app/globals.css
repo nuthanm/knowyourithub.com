@@ -3,7 +3,7 @@
 @import "./styles/presentation.css";
 @import "./styles/refresh.css";
 @import "./styles/home.css";
-@import "./styles/guides.css";
+@import "./styles/insights.css";
 
 /* Job-site sentiment palette — LinkedIn trust blue + Indeed product green */
 :root {

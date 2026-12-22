@@ -1,0 +1,20 @@
+.profile-mix { overflow-x: auto; }
+.profile-mix table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.profile-mix caption { text-align: left; padding-bottom: 0.4rem; color: var(--ink-faint); font-size: 12px; }
+.profile-mix th,
+.profile-mix td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--cream-2); text-align: right; }
+.profile-mix th:first-child { padding-left: 0; text-align: left; font-weight: 600; }
+.profile-mix td { font-variant-numeric: tabular-nums; }
+
+.profile-related {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem 1rem;
+  font-size: 14px;
+}
+
+.profile-related a { display: block; font-weight: 600; color: var(--profit); }
+.profile-related span { font-size: 12px; color: var(--ink-faint); }

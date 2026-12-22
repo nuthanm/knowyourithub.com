@@ -5,8 +5,6 @@ import {
   type CompanySummary,
 } from "@/lib/companies";
 import { CatalogPaused } from "@/components/CatalogPaused";
-import { GuideList } from "@/features/guides/guide-pages";
-import { GUIDES } from "@/features/guides/guides";
 import { GlobalCompanySearch } from "@/components/GlobalCompanySearch";
 import type { CompanySearchEntry } from "@/lib/company-search";
 import {
@@ -239,19 +237,6 @@ export function HomePage({
           </ul>
         </section>
       )}
-
-      <section className="home-section" aria-labelledby="guides-title">
-        <div className="home-section-head home-section-head-row">
-          <div>
-            <h2 id="guides-title">Guides</h2>
-            <p>Use the label well when you apply, interview or change jobs.</p>
-          </div>
-          <Link href="/guides" className="home-text-link">
-            See all <IconArrowRight size={14} />
-          </Link>
-        </div>
-        <GuideList guides={GUIDES.slice(0, 3)} />
-      </section>
 
       <section className="home-section" aria-labelledby="how-title">
         <div className="home-section-head">
