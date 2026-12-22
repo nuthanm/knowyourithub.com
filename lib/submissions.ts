@@ -486,7 +486,8 @@ export async function listQueueSubmissions(submissionId?: string) {
 
 type QueueCountRow = { status: SubmissionQueueStatus; count: string };
 
-/** Counts change slowly and are decorative, so share them across visitors for 5 minutes. */
+/** Counts change slowly and are decorative, so share them across visitors for an hour.
+ * Keep this well above 5 minutes: Neon only sleeps (and stops billing compute) after about 5 idle minutes. */
 const readQueueCountRows = unstable_cache(
   async (): Promise<QueueCountRow[]> => {
     const db = getSql();
@@ -499,7 +500,7 @@ const readQueueCountRows = unstable_cache(
     `;
   },
   ["queue-counts-v1"],
-  { revalidate: 300, tags: ["queue"] },
+  { revalidate: 60 * 60, tags: ["queue"] },
 );
 
 export async function getQueueSubmissionCounts() {

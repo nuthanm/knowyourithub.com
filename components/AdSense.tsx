@@ -2,20 +2,16 @@
 
 import Script from "next/script";
 import { useEffect, useState } from "react";
+import { getAdSenseClient } from "@/lib/adsense";
 import { getAdConsent } from "./CookieConsent";
 
-function isConfiguredClient(value?: string) {
-  if (!value) return false;
-  return !value.toLowerCase().includes("replace") && !value.includes("0000000000000000");
-}
-
 export function AdSenseScript() {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const client = getAdSenseClient();
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
     function sync() {
-      setEnabled(getAdConsent() === "accepted" && isConfiguredClient(client));
+      setEnabled(getAdConsent() === "accepted" && client !== null);
     }
     sync();
     window.addEventListener("knowyourithub-consent-change", sync);
@@ -35,13 +31,14 @@ export function AdSenseScript() {
   );
 }
 
+/** Renders nothing without a `slot`: AdSense rejects ad units that have no ad unit ID. */
 export function AdSlot({ slot, format = "auto" }: { slot?: string; format?: string }) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const client = getAdSenseClient();
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
     function sync() {
-      setEnabled(getAdConsent() === "accepted" && isConfiguredClient(client));
+      setEnabled(getAdConsent() === "accepted" && client !== null);
     }
     sync();
     window.addEventListener("knowyourithub-consent-change", sync);
@@ -49,23 +46,23 @@ export function AdSlot({ slot, format = "auto" }: { slot?: string; format?: stri
   }, [client]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !slot) return;
     try {
       // @ts-expect-error adsbygoogle global
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
       // ignore ad push failures
     }
-  }, [enabled]);
+  }, [enabled, slot]);
 
-  if (!enabled || !client) return null;
+  if (!enabled || !client || !slot) return null;
 
   return (
     <ins
       className="adsbygoogle ad-slot"
       style={{ display: "block" }}
       data-ad-client={client}
-      data-ad-slot={slot || undefined}
+      data-ad-slot={slot}
       data-ad-format={format}
       data-full-width-responsive="true"
     />
