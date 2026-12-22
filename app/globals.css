@@ -28,6 +28,9 @@
   --service-soft: #e0e7ff;
   --background: var(--cream);
   --foreground: var(--ink);
+  /* Extended files come first: they only cover rare characters, and the latin lists end in a system fallback. */
+  --font-dm-sans: var(--font-dm-sans-ext), var(--font-dm-sans-latin);
+  --font-fraunces: var(--font-fraunces-ext), var(--font-fraunces-latin);
 }
 
 @theme inline {
