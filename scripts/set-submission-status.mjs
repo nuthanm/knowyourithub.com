@@ -1,5 +1,6 @@
 import postgres from "postgres";
 import { loadScriptEnv } from "./load-env.mjs";
+import { refreshSiteCache } from "./refresh-site-cache.mjs";
 
 await loadScriptEnv();
 
@@ -35,6 +36,7 @@ try {
   }
 
   console.log(JSON.stringify(rows[0], null, 2));
+  await refreshSiteCache();
 } finally {
   await sql.end({ timeout: 5 });
 }

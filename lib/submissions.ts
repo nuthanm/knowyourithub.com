@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 import {
   slugifyCompanyName,
 } from "./companies";
@@ -16,6 +16,10 @@ import type { SubmissionInput } from "./validators";
 import { getQueueStageNotificationTarget } from "./email-templates";
 import { loadServerEnv } from "./server-env";
 import { withDbFallback } from "./db-breaker";
+
+/** Cached queue reads. Every write to company_submissions must clear this tag. */
+export const QUEUE_CACHE_TAG = "queue";
+const QUEUE_REVALIDATE_SECONDS = 60 * 60;
 
 let sql: ReturnType<typeof postgres> | null = null;
 
@@ -254,6 +258,7 @@ export async function saveSubmission(input: SubmissionInput & { id: string }) {
       status = 'awaiting_review',
       updated_at = NOW()
   `;
+  revalidateTag(QUEUE_CACHE_TAG, { expire: 0 });
   return { stored: true as const };
 }
 
@@ -430,7 +435,7 @@ export async function enqueueSubmissionFromMail(
   };
 }
 
-export async function listQueueSubmissions(submissionId?: string) {
+async function readQueueSubmissions(submissionId?: string) {
   const db = getSql();
   const dbItems: QueueSubmissionItem[] = [];
 
@@ -481,7 +486,22 @@ export async function listQueueSubmissions(submissionId?: string) {
   }
 
   return dbItems.filter((item) => item.slug && item.slug !== "unknown");
+}
 
+/**
+ * The public list is shared by all visitors, so opening the queue doesn't have to wait for
+ * Neon to wake up. Writes clear it straight away; the hourly refresh only covers edits made
+ * outside the site.
+ */
+const readPublicQueue = unstable_cache(() => readQueueSubmissions(), ["queue-list-v1"], {
+  revalidate: QUEUE_REVALIDATE_SECONDS,
+  tags: [QUEUE_CACHE_TAG],
+});
+
+export async function listQueueSubmissions(submissionId?: string) {
+  if (!getSql()) return [];
+  // Moderation links act on one request, so they always read its live status.
+  return submissionId ? readQueueSubmissions(submissionId) : readPublicQueue();
 }
 
 type QueueCountRow = { status: SubmissionQueueStatus; count: string };
@@ -500,7 +520,7 @@ const readQueueCountRows = unstable_cache(
     `;
   },
   ["queue-counts-v1"],
-  { revalidate: 60 * 60, tags: ["queue"] },
+  { revalidate: QUEUE_REVALIDATE_SECONDS, tags: [QUEUE_CACHE_TAG] },
 );
 
 export async function getQueueSubmissionCounts() {
@@ -557,6 +577,7 @@ export async function updateSubmissionQueueStatus(input: {
 
   const row = rows[0];
   if (!row) return { updated: false as const, reason: "not-found" as const };
+  revalidateTag(QUEUE_CACHE_TAG, { expire: 0 });
 
   const nextStatus = mapDbSubmissionStatus(row.status);
   const previousStatus = mapDbSubmissionStatus(row.previous_status);

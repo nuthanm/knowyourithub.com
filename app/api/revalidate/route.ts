@@ -1,10 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { CATALOG_CACHE_TAG } from "@/lib/catalog-db";
+import { QUEUE_CACHE_TAG } from "@/lib/submissions";
 
 /**
- * Clears the cached catalog so a sync shows up at once instead of within the hour.
- * POST with `Authorization: Bearer <ADMIN_API_KEY>`. `npm run companies:sync-db` calls this.
+ * Clears the cached catalog and review queue so changes made by scripts show up at once.
+ * POST with `Authorization: Bearer <ADMIN_API_KEY>`. `npm run companies:sync-db`
+ * and `scripts/set-submission-status.mjs` call this.
  */
 function isAuthorized(request: Request) {
   const configured = process.env.ADMIN_API_KEY?.trim();
@@ -22,6 +24,7 @@ export async function POST(request: Request) {
   if (!isAuthorized(request)) {
     return Response.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
-  revalidateTag(CATALOG_CACHE_TAG, { expire: 0 });
-  return Response.json({ ok: true, revalidated: CATALOG_CACHE_TAG, at: new Date().toISOString() });
+  const tags = [CATALOG_CACHE_TAG, QUEUE_CACHE_TAG];
+  for (const tag of tags) revalidateTag(tag, { expire: 0 });
+  return Response.json({ ok: true, revalidated: tags, at: new Date().toISOString() });
 }

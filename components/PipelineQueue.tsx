@@ -42,7 +42,7 @@ function applyQueueStatus(
 
 type StatTileProps = {
   label: string;
-  value: number;
+  value: number | string;
   detail?: string;
   status?: VerificationStatus;
   active?: boolean;
@@ -84,6 +84,7 @@ function StatTile({ label, value, detail, status, active, onClick }: StatTilePro
 export function PipelineQueue() {
   const searchParams = useSearchParams();
   const [queueEntries, setQueueEntries] = useState<QueueSubmissionItem[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const confirmedStatusUpdates = useRef(new Map<string, QueueStatusUpdate>());
   const [mailBanner, setMailBanner] = useState<{
     companyName: string;
@@ -107,7 +108,12 @@ export function PipelineQueue() {
         return (await res.json()) as { ok?: boolean; items?: QueueSubmissionItem[] };
       })
       .then((json) => {
-        if (!active || !json?.ok || !json.items) return;
+        if (!active) return;
+        if (!json?.ok || !json.items) {
+          setLoadState("error");
+          return;
+        }
+        setLoadState("ready");
         setQueueEntries(
           json.items.map((entry) => {
               const confirmedStatus = confirmedStatusUpdates.current.get(entry.id);
@@ -117,7 +123,9 @@ export function PipelineQueue() {
             }),
         );
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (active) setLoadState("error");
+      });
 
     return () => {
       active = false;
@@ -326,7 +334,8 @@ export function PipelineQueue() {
       <div className="pipeline-dashboard-head">
         <h2 id="pipeline-dashboard-title">Review queue</h2>
         <p>
-          {totalInQueue} companies we are tracking before they become verified profiles.
+          {loadState === "ready" ? `${totalInQueue} companies` : "Companies"} we are tracking before
+          they become verified profiles.
           {queueEntries.length > 0 && (
             <>
               {" "}
@@ -354,21 +363,21 @@ export function PipelineQueue() {
       <div className="pipeline-stat-row" aria-label="Catalog counts">
         <StatTile
           label="Total in queue"
-          value={totalInQueue}
+          value={loadState === "ready" ? totalInQueue : "–"}
           detail="All active requests"
           active={status === "all"}
           onClick={() => updateStatus("all")}
         />
         <StatTile
           label="Awaiting review"
-          value={unverifiedCount}
+          value={loadState === "ready" ? unverifiedCount : "–"}
           status="unverified"
           active={status === "unverified"}
           onClick={() => updateStatus(status === "unverified" ? "all" : "unverified")}
         />
         <StatTile
           label="In progress"
-          value={inProgressCount}
+          value={loadState === "ready" ? inProgressCount : "–"}
           status="in_progress"
           active={status === "in_progress"}
           onClick={() => updateStatus(status === "in_progress" ? "all" : "in_progress")}
@@ -414,9 +423,15 @@ export function PipelineQueue() {
         </div>
       </div>
 
-      <p className="pipeline-results-bar">
-        Showing <strong>{rangeStart}–{rangeEnd}</strong> of <strong>{filtered.length}</strong> in
-        queue
+      <p className="pipeline-results-bar" role="status">
+        {loadState === "loading" && "Loading review queue…"}
+        {loadState === "error" && "The review queue could not be loaded."}
+        {loadState === "ready" && (
+          <>
+            Showing <strong>{rangeStart}–{rangeEnd}</strong> of <strong>{filtered.length}</strong> in
+            queue
+          </>
+        )}
         {status !== "all" && <> · {STATUS_OPTIONS.find((o) => o.id === status)?.label}</>}
         {query.trim() && <> · matching “{query.trim()}”</>}
       </p>
@@ -436,7 +451,11 @@ export function PipelineQueue() {
             {pageItems.length === 0 ? (
               <tr>
                 <td colSpan={effectiveModeratorToken ? 5 : 4} className="pipeline-grid-empty">
-                  No companies match your filters.
+                  {loadState === "loading"
+                    ? "Loading review queue…"
+                    : loadState === "error"
+                      ? "The review queue could not be loaded. Please refresh the page to try again."
+                      : "No companies match your filters."}
                 </td>
               </tr>
             ) : (
