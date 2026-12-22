@@ -4,6 +4,7 @@ import { CompanyDetail } from "@/features/company/company-detail";
 import { CompanyPipelineDetail } from "@/features/company/company-pipeline-detail";
 import { CATEGORY_LABELS, getCompanyEntryBySlug } from "@/lib/companies";
 import { getCatalogCompanyBySlug, getCatalogSummariesSafe } from "@/lib/catalog-db";
+import { companySocialMetadata, notFoundMetadata, pageImage, socialMetadata } from "@/lib/page-meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,12 +15,23 @@ export async function generateMetadata({ params }: Props) {
     const { slug } = await params;
     const company = await getCatalogCompanyBySlug(slug);
     const entry = getCompanyEntryBySlug(slug);
-    if (!entry && !company) return { title: "Company not found" };
+    if (!entry && !company) return notFoundMetadata("Company not found");
+    const name = company?.name ?? entry!.name;
+    const description =
+      company?.description || company?.tagline || entry?.note || `${name} on Know Your IT Hub`;
     return {
       title: company
-        ? `${company.name}: ${CATEGORY_LABELS[company.category] || "company"} profile`
-        : entry?.name,
-      description: company?.description || company?.tagline || entry?.note || `${company?.name ?? entry?.name} on Know Your IT Hub`,
+        ? `${name}: ${CATEGORY_LABELS[company.category] || "company"} profile`
+        : name,
+      description,
+      ...(company
+        ? companySocialMetadata(company)
+        : socialMetadata({
+            title: name,
+            description,
+            path: `/companies/${slug}`,
+            ...pageImage("coming-soon"),
+          })),
     };
   } catch {
     return { title: "We are working on this" };

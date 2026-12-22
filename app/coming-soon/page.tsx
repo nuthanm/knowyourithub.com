@@ -3,10 +3,10 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { FormPageHeader, FormPanel } from "@/components/FormLayout";
 import { PipelineQueue } from "@/components/PipelineQueue";
+import { pageMetadata } from "@/lib/page-meta";
 
 export const metadata = {
-  title: "Review Queue",
-  description: "Browse companies in progress and awaiting review before they become verified profiles.",
+  ...pageMetadata("coming-soon"),
   robots: { index: false, follow: true },
 };
 

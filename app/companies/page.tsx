@@ -3,12 +3,9 @@ import { CatalogPaused } from "@/components/CatalogPaused";
 import { CompanyDirectory } from "@/features/companies/company-directory";
 import { getCatalogSummariesSafe } from "@/lib/catalog-db";
 import type { CompanyCategory } from "@/lib/companies";
+import { pageMetadata } from "@/lib/page-meta";
 
-export const metadata = {
-  title: "Companies",
-  description:
-    "Browse verified product-based and service-based companies. Filter by location, type, and industry.",
-};
+export const metadata = pageMetadata("companies");
 
 export const dynamic = "force-dynamic";
 

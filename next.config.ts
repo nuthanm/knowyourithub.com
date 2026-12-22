@@ -27,6 +27,9 @@ const productionCsp = [
 
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
+  // Always put title and preview tags in <head>. By default Next streams them into <body> for
+  // user agents it doesn't know, and link crawlers such as Telegram's are not on its list.
+  htmlLimitedBots: /.*/,
   async headers() {
     const headers = [...baseSecurityHeaders];
     if (isProd) {

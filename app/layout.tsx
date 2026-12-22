@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdSenseScript } from "@/components/AdSense";
 import { CookieConsent } from "@/components/CookieConsent";
 import { getAdSenseClient } from "@/lib/adsense";
+import { PAGES, pageImage, socialMetadata } from "@/lib/page-meta";
 import { SITE_NAME, SITE_TAGLINE, getSiteUrl } from "@/lib/site-meta";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -12,7 +13,7 @@ const adSenseClient = getAdSenseClient();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${SITE_NAME} — Company type directory`,
+    default: PAGES.home.title,
     template: `%s | ${SITE_NAME}`,
   },
   description: `${SITE_TAGLINE}. Product vs service company profiles for job seekers and researchers.`,
@@ -20,13 +21,12 @@ export const metadata: Metadata = {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     apple: "/apple-icon",
   },
-  openGraph: {
-    title: `${SITE_NAME} — Company type directory`,
-    description: "Browse product vs service companies. Submit adds or edits without sign-in.",
-    siteName: SITE_NAME,
-    url: siteUrl,
-    type: "website",
-  },
+  // Fallback for pages without their own preview. No `url`, because it would be wrong for them.
+  ...socialMetadata({
+    title: PAGES.home.title,
+    description: PAGES.home.description,
+    ...pageImage("home"),
+  }),
   // Lets AdSense verify the site without loading any ad script before consent.
   ...(adSenseClient ? { other: { "google-adsense-account": adSenseClient } } : {}),
 };
