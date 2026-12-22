@@ -245,11 +245,7 @@ export function CompanyDetail({
 
         <div className="profile-main">
           <ProfileCard id="about" title="About">
-            {company.description.split(/\n{2,}/).map((paragraph) => (
-              <p key={paragraph} className="profile-text">
-                {paragraph}
-              </p>
-            ))}
+            <p className="profile-text">{company.description}</p>
             {company.vision && (
               <div className="profile-subblock">
                 <h3>Vision</h3>
