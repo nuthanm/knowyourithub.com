@@ -9,10 +9,6 @@ const STATIC_PATHS: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: "/companies", changeFrequency: "daily", priority: 0.9 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/coming-soon", changeFrequency: "weekly", priority: 0.5 },
-  { path: "/submit", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/feedback", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/brief", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms-and-conditions", changeFrequency: "yearly", priority: 0.3 },
 ];

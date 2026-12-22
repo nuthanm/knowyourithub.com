@@ -6,7 +6,6 @@ import { BrandMark } from "@/components/BrandMark";
 import { GlobalCompanySearch } from "@/components/GlobalCompanySearch";
 import type { CompanySearchEntry } from "@/lib/company-search";
 import {
-  IconBrief,
   IconClose,
   IconCompanies,
   IconFeedback,
@@ -16,7 +15,7 @@ import {
   IconSubmit,
 } from "@/components/PortalIcons";
 
-type NavKey = "home" | "companies" | "queue" | "brief" | "submit" | "feedback";
+type NavKey = "home" | "companies" | "queue" | "submit" | "feedback";
 
 type AppHeaderProps = {
   active?: NavKey;
@@ -35,13 +34,12 @@ const NAV_ITEMS: Array<{
   { key: "home", href: "/", label: "Home", Icon: IconHome },
   { key: "companies", href: "/companies", label: "Companies", Icon: IconCompanies },
   { key: "queue", href: "/coming-soon", label: "Review queue", Icon: IconQueue },
-  { key: "brief", href: "/brief", label: "The Brief", Icon: IconBrief },
   { key: "submit", href: "/submit", label: "Submit request", Icon: IconSubmit },
   { key: "feedback", href: "/feedback", label: "Feedback", Icon: IconFeedback },
 ];
 
 const DESKTOP_LINKS = NAV_ITEMS.filter(({ key }) =>
-  key === "companies" || key === "queue" || key === "brief",
+  key === "companies" || key === "queue",
 );
 
 export function AppHeader({ active, trailing, searchEntries, showSearch = true }: AppHeaderProps) {

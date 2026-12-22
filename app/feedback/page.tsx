@@ -3,8 +3,9 @@ import { FeedbackForm } from "@/components/FeedbackForm";
 import { FormPageHeader, FormPanel } from "@/components/FormLayout";
 
 export const metadata = {
-  title: "Feedback — Know Your IT Hub",
+  title: "Feedback",
   description: "Share whether Know Your IT Hub helped you pick the right company for your career.",
+  robots: { index: false, follow: true },
 };
 
 export default function FeedbackPage() {

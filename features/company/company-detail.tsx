@@ -11,8 +11,10 @@ import {
   shouldShowLocationsSection,
   sortLeadership,
   type CompanyProfile,
+  type CompanySummary,
 } from "@/lib/companies";
 import { AdSlot } from "@/components/AdSense";
+import { CompanyInsights } from "@/features/company/company-insights";
 import { VerifiedStamp } from "@/components/VerifiedStamp";
 import {
   IconCareers,
@@ -94,7 +96,13 @@ function ProfileIconLink({
   );
 }
 
-export function CompanyDetail({ company }: { company: CompanyProfile }) {
+export function CompanyDetail({
+  company,
+  catalog = [],
+}: {
+  company: CompanyProfile;
+  catalog?: CompanySummary[];
+}) {
   const city = company.hq.split(",")[0]?.trim() ?? company.hq;
   const citationSources = getCitationSources(company);
   const hqMapUrl = getHqMapUrl(company);
@@ -354,6 +362,8 @@ export function CompanyDetail({ company }: { company: CompanyProfile }) {
               </ul>
             </ProfileCard>
           )}
+
+          <CompanyInsights company={company} catalog={catalog} />
         </div>
 
         <aside className="profile-sidebar">

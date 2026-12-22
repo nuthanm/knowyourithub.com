@@ -5,8 +5,9 @@ import { FormPageHeader, FormPanel } from "@/components/FormLayout";
 import { PipelineQueue } from "@/components/PipelineQueue";
 
 export const metadata = {
-  title: "Review Queue — Know Your IT Hub",
+  title: "Review Queue",
   description: "Browse companies in progress and awaiting review before they become verified profiles.",
+  robots: { index: false, follow: true },
 };
 
 export default function ComingSoonPage() {

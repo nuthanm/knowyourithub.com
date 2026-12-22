@@ -5,7 +5,7 @@ import { getCatalogSummariesSafe } from "@/lib/catalog-db";
 import type { CompanyCategory } from "@/lib/companies";
 
 export const metadata = {
-  title: "Companies — Know Your IT Hub",
+  title: "Companies",
   description:
     "Browse verified product-based and service-based companies. Filter by location, type, and industry.",
 };

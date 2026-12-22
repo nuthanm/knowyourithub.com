@@ -10,7 +10,7 @@ import stats from "@/data/site-stats.json";
 
 type AppShellProps = {
   children: React.ReactNode;
-  active?: "home" | "companies" | "queue" | "brief" | "submit" | "feedback" | "about" | "contact";
+  active?: "home" | "companies" | "queue" | "submit" | "feedback" | "about" | "contact";
   wide?: boolean;
 };
 
@@ -20,7 +20,6 @@ const FOOTER_COLUMNS = [
     links: [
       { href: "/companies", label: "Companies" },
       { href: "/coming-soon", label: "Review queue" },
-      { href: "/brief", label: "The Brief" },
     ],
   },
   {

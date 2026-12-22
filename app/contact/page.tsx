@@ -2,10 +2,9 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ContactForm } from "@/components/ContactForm";
 import { FormPageHeader, FormPanel } from "@/components/FormLayout";
-import { SITE_NAME } from "@/lib/site-meta";
 
 export const metadata = {
-  title: `Contact — ${SITE_NAME}`,
+  title: "Contact",
   description: "Contact Know Your IT Hub for questions, privacy requests, or partnerships.",
 };
 

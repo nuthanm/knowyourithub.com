@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { CATEGORY_COUNTS, DATA_YEAR } from "@/lib/companies";
+import { DATA_YEAR } from "@/lib/companies";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site-meta";
 
-const PILLARS = [
+const getPillars = (companyCount: number) => [
   {
     title: "Who we are",
     body: `${SITE_NAME} is a community-maintained directory that helps job seekers understand whether a company is product-based, service-based, or hybrid before they apply.`,
   },
   {
     title: "What we publish",
-    body: `Verified profiles for ${CATEGORY_COUNTS.total}+ companies in the ${DATA_YEAR} catalog — each with a clear company-type label, structured facts, and links to the official sources we used.`,
+    body: `Verified profiles for ${companyCount > 0 ? `${companyCount} companies` : "companies"} in the ${DATA_YEAR} catalog — each with a clear company-type label, structured facts, and links to the official sources we used.`,
   },
   {
     title: "How we verify",
@@ -19,9 +19,9 @@ const PILLARS = [
     title: "What we are not",
     body: "We are not affiliated with listed employers, not a job board, and not official company documentation. Always confirm details on the employer’s own site before you apply.",
   },
-] as const;
+];
 
-export function AboutPageContent() {
+export function AboutPageContent({ companyCount }: { companyCount: number }) {
   return (
     <article className="about-page">
       <header className="about-page-header">
@@ -34,7 +34,7 @@ export function AboutPageContent() {
       </header>
 
       <ol className="about-pillars">
-        {PILLARS.map((pillar, index) => (
+        {getPillars(companyCount).map((pillar, index) => (
           <li key={pillar.title}>
             <span className="about-pillar-index" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
