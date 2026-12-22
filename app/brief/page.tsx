@@ -1,9 +1,8 @@
 import { PresentationDeck } from "@/components/PresentationDeck";
+import { pageMetadata } from "@/lib/page-meta";
 
 export const metadata = {
-  title: "The Brief",
-  description:
-    "Stakeholder brief: what Know Your IT Hub covers — product vs service companies, profiles, feasibility, and roadmap.",
+  ...pageMetadata("brief"),
   robots: { index: false, follow: true },
 };
 

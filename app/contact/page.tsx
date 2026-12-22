@@ -2,11 +2,9 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { ContactForm } from "@/components/ContactForm";
 import { FormPageHeader, FormPanel } from "@/components/FormLayout";
+import { pageMetadata } from "@/lib/page-meta";
 
-export const metadata = {
-  title: "Contact",
-  description: "Contact Know Your IT Hub for questions, privacy requests, or partnerships.",
-};
+export const metadata = pageMetadata("contact");
 
 export default function ContactPage() {
   return (

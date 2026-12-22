@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/AppShell";
 import { SubmitPageContent } from "@/components/SubmitPageContent";
+import { pageMetadata } from "@/lib/page-meta";
 
 export const metadata = {
-  title: "Submit add or edit",
-  description: "Request a new company or suggest edits. No sign-in required.",
+  ...pageMetadata("submit"),
   robots: { index: false, follow: true },
 };
 

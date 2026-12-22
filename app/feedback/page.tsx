@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/AppShell";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { FormPageHeader, FormPanel } from "@/components/FormLayout";
+import { pageMetadata } from "@/lib/page-meta";
 
 export const metadata = {
-  title: "Feedback",
-  description: "Share whether Know Your IT Hub helped you pick the right company for your career.",
+  ...pageMetadata("feedback"),
   robots: { index: false, follow: true },
 };
 
