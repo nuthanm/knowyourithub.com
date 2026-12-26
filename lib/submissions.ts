@@ -19,7 +19,7 @@ import { withDbFallback } from "./db-breaker";
 
 /** Cached queue reads. Every write to company_submissions must clear this tag. */
 export const QUEUE_CACHE_TAG = "queue";
-const QUEUE_REVALIDATE_SECONDS = 60 * 60;
+const QUEUE_REVALIDATE_SECONDS = 24 * 60 * 60;
 
 let sql: ReturnType<typeof postgres> | null = null;
 
@@ -490,7 +490,7 @@ async function readQueueSubmissions(submissionId?: string) {
 
 /**
  * The public list is shared by all visitors, so opening the queue doesn't have to wait for
- * Neon to wake up. Writes clear it straight away; the hourly refresh only covers edits made
+ * Neon to wake up. Writes clear it straight away; the daily refresh only covers edits made
  * outside the site.
  */
 const readPublicQueue = unstable_cache(() => readQueueSubmissions(), ["queue-list-v1"], {
@@ -506,7 +506,7 @@ export async function listQueueSubmissions(submissionId?: string) {
 
 type QueueCountRow = { status: SubmissionQueueStatus; count: string };
 
-/** Counts change slowly and are decorative, so share them across visitors for an hour.
+/** Counts change slowly and are decorative, so share them across visitors for a day.
  * Keep this well above 5 minutes: Neon only sleeps (and stops billing compute) after about 5 idle minutes. */
 const readQueueCountRows = unstable_cache(
   async (): Promise<QueueCountRow[]> => {

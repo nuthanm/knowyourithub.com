@@ -5,11 +5,15 @@ import {
   type VerificationStatus,
 } from "./companies";
 
+/** IT companies, companies marked Non-IT, or both. */
+export type CompanySector = "all" | "it" | "non-it";
+
 export type CompanySearchFilters = {
   query?: string;
   location?: string;
   category?: CompanyCategory | "all";
   domain?: string;
+  sector?: CompanySector;
   status?: VerificationStatus | "all" | "pipeline";
 };
 
@@ -156,6 +160,7 @@ function queryMatchRank(
 }
 
 export function filterCompanies<T extends CompanySummary>(companies: T[], filters: CompanySearchFilters) {
+  const sector = filters.sector ?? "all";
   const q = filters.query?.trim() ?? "";
   const loc = filters.location?.trim().toLowerCase() ?? "";
   const category = filters.category ?? "all";
@@ -163,6 +168,8 @@ export function filterCompanies<T extends CompanySummary>(companies: T[], filter
 
   const matched = companies.filter((c) => {
     if (category !== "all" && c.category !== category) return false;
+
+    if (sector !== "all" && (sector === "non-it") !== Boolean(c.nonIt)) return false;
 
     if (loc && loc !== "all" && !companyMatchesLocation(c, loc)) return false;
 

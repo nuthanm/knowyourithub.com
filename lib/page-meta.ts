@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CATEGORY_LABELS, type CompanyProfile } from "./companies";
+import { CATEGORY_LABELS, isNonIt, type CompanyProfile } from "./companies";
 import { SITE_NAME } from "./site-meta";
 
 /**
@@ -225,7 +225,7 @@ export function getCompanyCard(company: CompanyProfile): CompanyCard {
   return {
     name: company.name,
     category: company.category,
-    typeLabel: typeLabel ? `${typeLabel} company` : undefined,
+    typeLabel: isNonIt(company) ? "Non-IT company" : typeLabel ? `${typeLabel} company` : undefined,
     tagline: known(company.tagline),
     facts: facts.filter((fact): fact is { label: string; value: string } => Boolean(fact.value)),
   };

@@ -84,6 +84,7 @@ export function CompanyTile({ company }: { company: CompanySummary }) {
         <VerificationStatusTag status="verified" size="sm" />
       </div>
       <div className="company-tile-meta">
+        {company.nonIt && <span className="tag non-it">Non-IT</span>}
         {company.category !== "unknown" && (
           <span className={categoryClass(company.category)}>{CATEGORY_LABELS[company.category]}</span>
         )}
@@ -107,6 +108,7 @@ export function CompanyListRow({ company }: { company: CompanySummary }) {
         <div className="company-list-title">
           <h2>{company.name}</h2>
           <VerificationStatusTag status="verified" size="sm" />
+          {company.nonIt && <span className="tag non-it">Non-IT</span>}
           {company.category !== "unknown" && (
             <span className={categoryClass(company.category)}>{CATEGORY_LABELS[company.category]}</span>
           )}

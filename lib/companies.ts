@@ -69,7 +69,17 @@ export type CompanySummary = Pick<
   | "officeCities"
   | "officeCountries"
   | "lastVerified"
->;
+> & {
+  /** Carries the `Non-IT` tag: listed for reference, but its main business is something else. */
+  nonIt?: boolean;
+};
+
+/** Stored in a profile's `tags` when the company's main business is not IT. */
+export const NON_IT_TAG = "Non-IT";
+
+export function isNonIt(company: Pick<CompanyProfile, "tags">) {
+  return (company.tags ?? []).includes(NON_IT_TAG);
+}
 
 export type LeadershipEntry = NonNullable<CompanyProfile["leadership"]>[number];
 

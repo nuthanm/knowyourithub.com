@@ -8,6 +8,7 @@ import {
   getOfficeCityPreview,
   getOfficialPresenceLink,
   isMainFounder,
+  isNonIt,
   shouldShowLocationsSection,
   sortLeadership,
   type CompanyProfile,
@@ -109,6 +110,7 @@ export function CompanyDetail({
   const showLocations = shouldShowLocationsSection(company);
   const presenceLink = getOfficialPresenceLink(company);
   const { preview: officeCities, remaining: moreCities } = getOfficeCityPreview(company);
+  const nonIt = isNonIt(company);
   const officeCountries = company.officeCountries ?? [];
   const leadership = company.leadership ? sortLeadership(company.leadership) : [];
 
@@ -118,12 +120,19 @@ export function CompanyDetail({
         <div className="profile-hero-main">
           <div className="profile-hero-badges">
             <VerifiedStamp size="md" />
+            {nonIt && <span className="tag non-it">Non-IT</span>}
             {company.category !== "unknown" && (
               <span className={categoryClass(company.category)}>{CATEGORY_LABELS[company.category]}</span>
             )}
           </div>
           <h1>{company.name}</h1>
           <p className="profile-tagline">{company.tagline}</p>
+          {nonIt && (
+            <p className="profile-non-it">
+              <strong>Not an IT company.</strong>
+              {company.domains.length > 0 && <> Main business: {company.domains.join(", ")}.</>}
+            </p>
+          )}
           <p className="profile-meta">
             <span className="profile-meta-item">
               <IconMapPin size={14} />

@@ -25,6 +25,21 @@ const productionCsp = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+/** Profiles removed as duplicates, renamed, or merged into another company: old slug to current slug. */
+const movedCompanies: Record<string, string> = {
+  autolivery: "autoliv",
+  "cigna-investment-management": "cigna-group",
+  centurylink: "lumen-technologies",
+  "happiest-minds": "happiest-minds-technologies",
+  "hartford-financial-services-group": "hartford-financial-services",
+  "northrop-grumman-innovation-systems": "northrop-grumman",
+  "raytheon-technologies": "rtx-corporation",
+  "cabot-oil-gas": "devon-energy",
+  "coterra-energy": "devon-energy",
+  "discover-financial-services": "capital-one-financial",
+  "interpublic-group": "omnicom-group",
+};
+
 const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // Always put title and preview tags in <head>. By default Next streams them into <body> for
@@ -42,6 +57,11 @@ const nextConfig: NextConfig = {
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-and-conditions", permanent: true },
       { source: "/prototype", destination: "/", permanent: false },
+      ...Object.entries(movedCompanies).map(([from, to]) => ({
+        source: `/companies/${from}`,
+        destination: `/companies/${to}`,
+        permanent: true,
+      })),
     ];
   },
 };
