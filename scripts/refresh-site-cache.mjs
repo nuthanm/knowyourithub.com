@@ -1,5 +1,5 @@
 /**
- * The site caches database reads (review queue for an hour, lists for a day, profiles for a week) to keep database transfer low. Ask it to drop
+ * The site caches database reads (review queue and lists for a day, profiles for a week) to keep database transfer low. Ask it to drop
  * that cache so script changes are visible straight away. Optional: skipped without ADMIN_API_KEY.
  */
 export async function refreshSiteCache() {
