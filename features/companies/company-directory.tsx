@@ -7,7 +7,12 @@ import {
   type CompanyCategory,
   type CompanySummary,
 } from "@/lib/companies";
-import { filterCompanies, getCompanyDomains, getCompanyLocations } from "@/lib/company-search";
+import {
+  filterCompanies,
+  getCompanyDomains,
+  getCompanyLocations,
+  type CompanySector,
+} from "@/lib/company-search";
 import { CompanyListRowFromEntry, CompanyTileFromEntry } from "@/components/CompanyCard";
 import { AlphabetIndex, groupCompaniesByLetter } from "@/components/AlphabetIndex";
 import { AdSlot } from "@/components/AdSense";
@@ -22,16 +27,25 @@ const CATEGORY_OPTIONS: Array<{ id: CompanyCategory | "all"; label: string }> = 
   { id: "hybrid", label: "Hybrid" },
 ];
 
+const SECTOR_LABELS: Record<CompanySector, string> = {
+  all: "IT and Non-IT",
+  it: "IT companies",
+  "non-it": "Non-IT companies",
+};
+
 export function CompanyDirectory({
   companies,
   initialCategory = "all",
+  initialSector = "all",
 }: {
   companies: CompanySummary[];
   initialCategory?: CompanyCategory | "all";
+  initialSector?: CompanySector;
 }) {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("all");
   const [category, setCategory] = useState<CompanyCategory | "all">(initialCategory);
+  const [sector, setSector] = useState<CompanySector>(initialSector);
   const [domain, setDomain] = useState("all");
   const [view, setView] = useState<ViewMode>("list");
 
@@ -41,9 +55,10 @@ export function CompanyDirectory({
       filterCompanies(companies, {
         category,
         location: location === "all" ? undefined : location,
+        sector,
         domain,
       }),
-    [companies, category, location, domain],
+    [companies, category, location, sector, domain],
   );
 
   const domains = useMemo(() => getCompanyDomains(domainSourceCompanies), [domainSourceCompanies]);
@@ -67,6 +82,11 @@ export function CompanyDirectory({
     setDomain("all");
   };
 
+  const handleSectorChange = (value: CompanySector) => {
+    setSector(value);
+    setDomain("all");
+  };
+
   const selectedCompanySlug = useMemo(
     () =>
       companySearchOptions.find((option) => option.label.toLowerCase() === query.trim().toLowerCase())?.value ??
@@ -81,6 +101,7 @@ export function CompanyDirectory({
       query: effectiveQuery,
       location: location === "all" ? undefined : location,
       category,
+      sector,
       domain,
     };
 
@@ -91,7 +112,7 @@ export function CompanyDirectory({
       category: company.category,
       profile: company,
     }));
-  }, [companies, effectiveQuery, location, category, domain]);
+  }, [companies, effectiveQuery, location, category, sector, domain]);
 
   const selectedDomainLabel =
     domain === "all" ? undefined : domains.find((item) => item.value === domain)?.label;
@@ -156,6 +177,17 @@ export function CompanyDirectory({
                 />
               </label>
               <label className="filter-select-wrap">
+                <span className="filter-select-label">Sector</span>
+                <AppSelect
+                  ariaLabel="Filter by IT or Non-IT"
+                  value={sector}
+                  onChange={(nextValue) => handleSectorChange(nextValue as CompanySector)}
+                  options={Object.entries(SECTOR_LABELS).map(([value, label]) => ({ value, label }))}
+                  isSearchable={false}
+                  size="compact"
+                />
+              </label>
+              <label className="filter-select-wrap">
                 <span className="filter-select-label">Industry</span>
                 <AppSelect
                   ariaLabel="Filter by company industry"
@@ -196,6 +228,7 @@ export function CompanyDirectory({
           Showing <strong>{results.length}</strong> of {companies.length} verified companies
           {hasQuery && <> · Search: {effectiveQuery.trim()}</>}
           {category !== "all" && <> · {CATEGORY_LABELS[category]}</>}
+          {sector !== "all" && <> · {SECTOR_LABELS[sector]}</>}
           {location !== "all" && <> · {location}</>}
           {selectedDomainLabel && <> · {selectedDomainLabel}</>}
         </p>

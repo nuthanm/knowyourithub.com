@@ -1298,7 +1298,7 @@ a.pipeline-stat-link:hover {
   color: var(--ink-faint);
 }
 
-.tag, .tag.product, .tag.service, .tag.hybrid {
+.tag, .tag.product, .tag.service, .tag.hybrid, .tag.non-it {
   display: inline-flex;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
@@ -1310,6 +1310,24 @@ a.pipeline-stat-link:hover {
 .tag.product { background: var(--gold-soft); color: var(--gold); }
 .tag.service { background: var(--service-soft); color: var(--service); }
 .tag.hybrid { background: var(--profit-soft); color: var(--profit); }
+.tag.non-it { box-shadow: inset 0 0 0 1px currentColor; color: var(--ink-soft); }
+
+.profile-non-it {
+  margin-top: 0.6rem;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 40rem;
+}
+
+.home-non-it {
+  margin-top: 1rem;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.home-non-it a { text-decoration: underline; }
 
 .tag-row {
   display: flex;

@@ -20,7 +20,7 @@ Job portals rarely say whether a company builds its own products, delivers servi
 
 Visitors can:
 
-- Search and filter verified companies by type, city and industry.
+- Search and filter verified companies by type, city, industry, and IT or Non-IT.
 - Read a profile: type, headquarters, founding year, offices, products, services, leadership and sources, where they could be verified.
 - Ask for a new company or a correction, without signing in.
 - Follow requests in a public review queue.
@@ -111,7 +111,7 @@ Database reads are cached so that Neon can stay asleep between changes:
 | --- | --- |
 | Company profiles | 7 days |
 | Company lists and sitemap | 1 day |
-| Review queue | 1 hour |
+| Review queue | 1 day |
 
 The sync and status scripts clear the cache through `POST /api/revalidate`. This needs `NEXT_PUBLIC_SITE_URL` and `ADMIN_API_KEY`; without them, a change can take up to a week to appear.
 
@@ -200,6 +200,7 @@ The sync saves the profile, empties `data/companies.json` and clears the site ca
 | `npm run lint` | Run ESLint |
 | `npm run companies:find-request -- "Name"` | Look up a company or request in the database |
 | `npm run companies:sync-db` | Publish profiles from `data/companies.json`. **Writes to the database and sends emails.** |
+| `node scripts/tag-non-it.mjs <list.json>` | Show which listed companies would get the Non-IT tag. **`--apply` backs up, then writes to the database.** |
 | `node scripts/set-submission-status.mjs <id> <status>` | Change a request's status without sending email |
 | `npm run public:sanitize-data` | Reset `data/companies.json` to the sample. **Deletes `data/drafts`, `data/enrichments` and the private JSON files.** |
 | `npm run mail:test -- you@example.com` | Send a test email |

@@ -99,10 +99,12 @@ export function HomePage({
   const quickPicks = newest.slice(0, QUICK_PICKS);
 
   const byType = TYPES.map((type) => {
-    const inType = companies.filter((company) => company.category === type.id);
+    // The descriptions above are about IT work, so Non-IT companies are counted separately.
+    const inType = companies.filter((company) => company.category === type.id && !company.nonIt);
     return { ...type, count: inType.length, examples: inType.slice(0, 2) };
   });
 
+  const nonItCount = companies.filter((company) => company.nonIt).length;
   const queued = queueCounts.awaitingReview + queueCounts.inProgress;
 
   return (
@@ -193,7 +195,7 @@ export function HomePage({
                       ))}
                     </span>
                   )}
-                  <Link href={`/companies?type=${id}`} className="home-type-all">
+                  <Link href={`/companies?type=${id}&sector=it`} className="home-type-all">
                     See {count} <IconArrowRight size={14} />
                   </Link>
                 </div>
@@ -201,6 +203,13 @@ export function HomePage({
             </li>
           ))}
         </ul>
+        {live && nonItCount > 0 && (
+          <p className="home-non-it">
+            <span className="tag non-it">Non-IT</span> marks companies whose main business is something
+            else, such as retail or banking. Each profile says what they do.{" "}
+            <Link href="/companies?sector=non-it">See {nonItCount}</Link>
+          </p>
+        )}
       </section>
 
       {live && featured.length > 0 && (
@@ -225,6 +234,7 @@ export function HomePage({
                     <strong>{company.name}</strong>
                     <span className="home-card-tagline">{company.tagline}</span>
                     <span className="home-card-meta">
+                      {company.nonIt && <span className="tag non-it">Non-IT</span>}
                       {company.category !== "unknown" && (
                         <span className={`tag ${company.category}`}>{CATEGORY_LABELS[company.category]}</span>
                       )}

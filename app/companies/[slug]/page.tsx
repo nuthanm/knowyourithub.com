@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { CompanyDetail } from "@/features/company/company-detail";
 import { CompanyPipelineDetail } from "@/features/company/company-pipeline-detail";
-import { CATEGORY_LABELS, getCompanyEntryBySlug } from "@/lib/companies";
+import { CATEGORY_LABELS, getCompanyEntryBySlug, isNonIt } from "@/lib/companies";
 import { getCatalogCompanyBySlug, getCatalogSummariesSafe } from "@/lib/catalog-db";
 import { companySocialMetadata, notFoundMetadata, pageImage, socialMetadata } from "@/lib/page-meta";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
       company?.description || company?.tagline || entry?.note || `${name} on Know Your IT Hub`;
     return {
       title: company
-        ? `${name}: ${CATEGORY_LABELS[company.category] || "company"} profile`
+        ? `${name}: ${isNonIt(company) ? "Non-IT company" : CATEGORY_LABELS[company.category] || "company"} profile`
         : name,
       description,
       ...(company

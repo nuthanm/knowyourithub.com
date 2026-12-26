@@ -56,6 +56,8 @@ Use the application's environment-based SMTP configuration; never put mail crede
 - **hybrid** — significant product AND services arms (Flipkart)
 - **unknown** — only if official sources are ambiguous; explain in note
 
+**Non-IT companies** stay in the directory. If the main business is not software, IT or engineering services, an online platform, computing or chip hardware, or telecom, add `"Non-IT"` to `tags`. The page then shows a Non-IT label and lists `domains` as the main business, so make `domains` say what the company actually does. A sync replaces the whole profile, so keep the tag when updating one.
+
 ## Required fields (minimum draft)
 
 | Field | Notes |

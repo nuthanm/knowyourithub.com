@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import postgres from "postgres";
 import { loadServerEnv } from "./server-env";
 import { withDbFallback } from "./db-breaker";
-import type { CompanyProfile, CompanySummary } from "./companies";
+import { NON_IT_TAG, type CompanyProfile, type CompanySummary } from "./companies";
 
 /**
  * Catalog reads.
@@ -98,10 +98,11 @@ type SummaryRow = {
   domains: string[] | null;
   office_cities: string[] | null;
   office_countries: string[] | null;
+  non_it: boolean | null;
 };
 
 /** Verified companies, list fields only. */
-const readSummaries = cached("summaries-v1", async (): Promise<CompanySummary[]> => {
+const readSummaries = cached("summaries-v2", async (): Promise<CompanySummary[]> => {
   const db = getSql();
   if (!db) return [];
   try {
@@ -116,7 +117,8 @@ const readSummaries = cached("summaries-v1", async (): Promise<CompanySummary[]>
         payload->>'hq'               AS hq,
         payload->'domains'           AS domains,
         payload->'officeCities'      AS office_cities,
-        payload->'officeCountries'   AS office_countries
+        payload->'officeCountries'   AS office_countries,
+        payload->'tags' ? ${NON_IT_TAG} AS non_it
       FROM company_profiles
       WHERE verification_status = 'verified'
       ORDER BY name ASC, slug ASC
@@ -132,6 +134,7 @@ const readSummaries = cached("summaries-v1", async (): Promise<CompanySummary[]>
       domains: row.domains ?? [],
       officeCities: row.office_cities ?? undefined,
       officeCountries: row.office_countries ?? undefined,
+      nonIt: row.non_it === true || undefined,
     }));
   } catch (error) {
     if (isMissingTable(error)) return [];
@@ -141,7 +144,7 @@ const readSummaries = cached("summaries-v1", async (): Promise<CompanySummary[]>
 
 /** One full profile. Cached per slug. */
 const readProfile = cached(
-  "profile-v1",
+  "profile-v2",
   async (slug: string): Promise<CompanyProfile | null> => {
     const db = getSql();
     if (!db) return null;
@@ -165,7 +168,7 @@ const readProfile = cached(
 
 type SitemapRow = { slug: string; last_verified: string | null };
 
-const readSitemapRows = cached("sitemap-v1", async (): Promise<SitemapRow[]> => {
+const readSitemapRows = cached("sitemap-v2", async (): Promise<SitemapRow[]> => {
   const db = getSql();
   if (!db) return [];
   try {
@@ -185,8 +188,16 @@ const readSitemapRows = cached("sitemap-v1", async (): Promise<SitemapRow[]> => 
 export const getCatalogMetadata = cache(() => readMetadata());
 export const getCatalogSummaries = cache(() => readSummaries());
 export const getCatalogSitemapRows = cache(() => readSitemapRows());
+/**
+ * Checks the cached list first, so made-up addresses (mostly bots) never reach the database.
+ * If the list can't be read, falls through to the profile, which throws when the database is down.
+ */
 export const getCatalogCompanyBySlug = cache(
-  async (slug: string): Promise<CompanyProfile | undefined> => (await readProfile(slug)) ?? undefined,
+  async (slug: string): Promise<CompanyProfile | undefined> => {
+    const { companies, unavailable } = await getCatalogSummariesSafe();
+    if (!unavailable && !companies.some((company) => company.slug === slug)) return undefined;
+    return (await readProfile(slug)) ?? undefined;
+  },
 );
 
 export type CatalogRead = {
